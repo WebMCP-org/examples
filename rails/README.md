@@ -6,7 +6,7 @@ A bookmarks management application demonstrating **WebMCP integration with Ruby 
 
 This example shows how to integrate WebMCP with Rails 7+ using the modern API:
 
-- Uses `navigator.modelContext.registerTool()` with Stimulus controllers
+- Uses `document.modelContext.registerTool()` with Stimulus controllers
 - Follows Rails conventions with `app/javascript/controllers/` structure
 - Pure business logic separated into `lib/` modules
 - Compatible with both Vite and Rails importmaps
@@ -45,7 +45,7 @@ import '@mcp-b/global';
 
 export default class BookmarksWebmcpController extends Controller {
   connect() {
-    navigator.modelContext.registerTool({
+    document.modelContext.registerTool({
       name: 'add_bookmark',
       description: 'Add a new bookmark',
       inputSchema: {
@@ -112,7 +112,7 @@ If using Rails importmaps:
 
    export default class extends Controller {
      connect() {
-       navigator.modelContext.registerTool({
+       document.modelContext.registerTool({
          name: 'add_bookmark',
          // ... tool configuration
        });
@@ -224,16 +224,15 @@ this.element.dispatchEvent(
 Properly cleanup tools when the controller disconnects:
 
 ```typescript
-private toolCleanups: Array<{ unregister: () => void }> = [];
+private toolsController = new AbortController();
 
 connect() {
-  const cleanup = navigator.modelContext.registerTool({...});
-  this.toolCleanups.push(cleanup);
+  this.toolsController = new AbortController();
+  document.modelContext.registerTool({...}, { signal: this.toolsController.signal });
 }
 
 disconnect() {
-  this.toolCleanups.forEach((cleanup) => cleanup.unregister());
-  this.toolCleanups = [];
+  this.toolsController.abort(); // unregisters every tool registered with this signal
 }
 ```
 

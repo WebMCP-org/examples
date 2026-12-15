@@ -6,7 +6,7 @@ A modern shopping cart application demonstrating the **new WebMCP API** with van
 
 This example uses the **simplified WebMCP API** introduced in 2024:
 
-- ✅ Uses `navigator.modelContext.registerTool()` - no MCP SDK required
+- ✅ Uses `document.modelContext.registerTool()` - no MCP SDK required
 - ✅ Simple JSON schema validation
 - ✅ Zero boilerplate compared to legacy examples
 - ✅ Just install `@mcp-b/global` and start coding
@@ -40,7 +40,7 @@ The new API is incredibly simple:
 ```typescript
 import '@mcp-b/global';
 
-navigator.modelContext.registerTool({
+document.modelContext.registerTool({
   name: 'add_to_cart',
   description: 'Add a product to the shopping cart',
   inputSchema: {
@@ -73,7 +73,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 **New API** (recommended):
 ```typescript
 import '@mcp-b/global';
-navigator.modelContext.registerTool({ ... });
+document.modelContext.registerTool({ ... });
 ```
 
 ## 📚 Learn More

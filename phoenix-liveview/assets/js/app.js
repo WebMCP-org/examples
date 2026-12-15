@@ -19,16 +19,17 @@ import { LiveSocket } from "phoenix_live_view";
  * Each tool uses `this.pushEvent()` to communicate with the LiveView process.
  */
 const WebMCPHook = {
-  /** @type {Array<() => void>} Cleanup functions for registered tools */
-  cleanupFns: [],
+  /** @type {AbortController | null} Aborting it unregisters this hook's tools */
+  toolsController: null,
 
   mounted() {
+    this.toolsController = new AbortController();
     this.registerTools();
   },
 
   destroyed() {
-    this.cleanupFns.forEach((fn) => fn());
-    this.cleanupFns = [];
+    this.toolsController?.abort();
+    this.toolsController = null;
   },
 
   /**
@@ -142,10 +143,11 @@ const WebMCPHook = {
     });
   },
 
-  /** Register a tool and track cleanup function */
+  /** Register a tool that is unregistered when the hook is destroyed */
   registerTool(config) {
-    const cleanup = navigator.modelContext.registerTool(config);
-    if (cleanup) this.cleanupFns.push(cleanup);
+    document.modelContext.registerTool(config, {
+      signal: this.toolsController.signal,
+    });
   },
 };
 

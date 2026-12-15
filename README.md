@@ -19,7 +19,7 @@
 WebMCP (Model Context Protocol for Browsers) enables AI assistants to interact with web applications through registered tools instead of screen automation. This repository provides production-ready examples using the modern WebMCP API.
 
 **Flow:**
-1. Web application registers tools using `navigator.modelContext.registerTool()`
+1. Web application registers tools using `document.modelContext.registerTool()`
 2. AI assistant discovers available tools through the MCP-B browser extension
 3. AI invokes tools to interact with the application
 4. Application updates in real-time based on AI commands
@@ -59,7 +59,7 @@ pnpm dev
 A shopping cart application demonstrating core WebMCP functionality with vanilla TypeScript.
 
 **Features:**
-- Uses `navigator.modelContext.registerTool()` - simplified API
+- Uses `document.modelContext.registerTool()` - simplified API
 - JSON schema validation
 - Real-time UI updates
 - 5 AI-callable tools (add to cart, remove, get cart, clear, get total)
@@ -96,7 +96,7 @@ A task management application showcasing React integration with the `useWebMCP()
 A bookmarks management application demonstrating Rails 7+ integration with Stimulus controllers.
 
 **Features:**
-- Uses `navigator.modelContext.registerTool()` with Stimulus controllers
+- Uses `document.modelContext.registerTool()` with Stimulus controllers
 - Follows Rails conventions (`app/javascript/controllers/`)
 - Pure business logic separated into `lib/` modules
 - Compatible with Vite, importmaps, or esbuild
@@ -115,7 +115,7 @@ A bookmarks management application demonstrating Rails 7+ integration with Stimu
 A note-taking application showcasing Angular integration with services and signals.
 
 **Features:**
-- Uses `navigator.modelContext.registerTool()` via Angular service
+- Uses `document.modelContext.registerTool()` via Angular service
 - Angular signals for reactive state management
 - Automatic cleanup via `DestroyRef`
 - 6 AI-callable tools (note CRUD operations + stats)
@@ -130,7 +130,7 @@ A note-taking application showcasing Angular integration with services and signa
 A counter and item management app demonstrating WebMCP integration with Phoenix LiveView and server-side state.
 
 **Features:**
-- Uses `navigator.modelContext.registerTool()` via LiveView hooks
+- Uses `document.modelContext.registerTool()` via LiveView hooks
 - Server-side state management with real-time sync
 - Bidirectional communication: AI -> JavaScript -> LiveView -> Server
 - 6 AI-callable tools (counter operations + item CRUD + state query)
@@ -166,7 +166,7 @@ The modern WebMCP API provides a simple way to register tools:
 ```typescript
 import '@mcp-b/global';
 
-navigator.modelContext.registerTool({
+document.modelContext.registerTool({
   name: 'my_tool',
   description: 'What this tool does',
   inputSchema: {
@@ -236,7 +236,7 @@ pnpm add @mcp-b/react-webmcp @mcp-b/global zod
 |---------|-----------|------------------------|
 | **Installation** | `@mcp-b/global` or `@mcp-b/react-webmcp` | `@modelcontextprotocol/sdk` + `@mcp-b/transports` |
 | **Setup** | Single import | Server + Transport + Connection |
-| **Vanilla API** | `navigator.modelContext.registerTool()` | `new McpServer()` + complex setup |
+| **Vanilla API** | `document.modelContext.registerTool()` | `new McpServer()` + complex setup |
 | **React API** | `useWebMCP()` hook | Manual tool registration |
 | **Validation** | JSON schema or Zod | Complex Zod with custom wrapper |
 | **Return Format** | Simple objects (React) or MCP format (Vanilla) | Always MCP content format |

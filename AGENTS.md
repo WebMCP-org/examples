@@ -16,7 +16,7 @@ Welcome! This document helps you navigate the WebMCP Examples repository efficie
 - **[vanilla/README.md](./vanilla/README.md)** - Shopping cart example using `@mcp-b/global`
 - **Location**: `/vanilla`
 - **Key file**: `vanilla/src/main.ts` - Entry point with WebMCP tool registration
-- **API used**: `navigator.modelContext.registerTool()`
+- **API used**: `document.modelContext.registerTool()`
 
 #### React + TypeScript
 - **[react/README.md](./react/README.md)** - Task manager using `@mcp-b/react-webmcp`
@@ -28,20 +28,20 @@ Welcome! This document helps you navigate the WebMCP Examples repository efficie
 - **[rails/README.md](./rails/README.md)** - Bookmarks manager using Stimulus controllers
 - **Location**: `/rails`
 - **Key file**: `rails/app/javascript/controllers/bookmarks_webmcp_controller.ts` - Stimulus controller with WebMCP tools
-- **API used**: `navigator.modelContext.registerTool()` in Stimulus
+- **API used**: `document.modelContext.registerTool()` in Stimulus
 
 #### Angular + TypeScript
 - **[angular/README.md](./angular/README.md)** - Note manager using `@mcp-b/global` with Angular services
 - **Location**: `/angular`
 - **Key file**: `angular/src/app/services/webmcp.service.ts` - Angular service with tool registration
-- **API used**: `navigator.modelContext.registerTool()` via service
+- **API used**: `document.modelContext.registerTool()` via service
 #### Phoenix LiveView (Elixir)
 - **[phoenix-liveview/README.md](./phoenix-liveview/README.md)** - Counter + items with server-side state
 - **Location**: `/phoenix-liveview`
 - **Key files**:
   - `lib/webmcp_demo_web/live/counter_live.ex` - LiveView with state management
   - `assets/js/app.js` - WebMCP hook registration
-- **API used**: `navigator.modelContext.registerTool()` via LiveView hooks
+- **API used**: `document.modelContext.registerTool()` via LiveView hooks
 
 ### Legacy Examples (Deprecated - DO NOT USE)
 - **[relegated/README.md](./relegated/README.md)** - Old examples using deprecated MCP SDK
@@ -115,7 +115,7 @@ pnpm build
 ```typescript
 import '@mcp-b/global';
 
-navigator.modelContext.registerTool({
+document.modelContext.registerTool({
   name: 'my_tool',
   description: 'What this tool does',
   inputSchema: {

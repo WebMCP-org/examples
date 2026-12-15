@@ -55,7 +55,7 @@ This example exposes 6 AI-callable tools:
 AI Agent / WebMCP Client
            |
            v
-  navigator.modelContext (WebMCP API)
+  document.modelContext (WebMCP API)
            |
            v
   LiveView Hook (JavaScript)
@@ -77,7 +77,7 @@ The WebMCP hook registers tools and communicates with LiveView:
 const WebMCPHook = {
   mounted() {
     // Register tool that calls LiveView
-    navigator.modelContext.registerTool({
+    document.modelContext.registerTool({
       name: "increment_counter",
       description: "Increase the counter by 1",
       inputSchema: { type: "object", properties: {} },
@@ -148,7 +148,7 @@ phoenix-liveview/
 mounted() {
   const self = this;
 
-  navigator.modelContext.registerTool({
+  document.modelContext.registerTool({
     name: "my_tool",
     description: "What it does",
     inputSchema: {
@@ -199,16 +199,13 @@ Always clean up tools when the hook is destroyed:
 
 ```javascript
 const WebMCPHook = {
-  cleanupFns: [],
-
   mounted() {
-    const cleanup = navigator.modelContext.registerTool({...});
-    this.cleanupFns.push(cleanup);
+    this.toolsController = new AbortController();
+    document.modelContext.registerTool({...}, { signal: this.toolsController.signal });
   },
 
   destroyed() {
-    this.cleanupFns.forEach(fn => fn());
-    this.cleanupFns = [];
+    this.toolsController.abort(); // unregisters every tool registered with this signal
   }
 };
 ```

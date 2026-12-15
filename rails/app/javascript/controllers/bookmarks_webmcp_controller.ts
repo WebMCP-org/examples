@@ -10,6 +10,8 @@
  */
 
 import { Controller } from '@hotwired/stimulus';
+// Installs document.modelContext when the browser has no native WebMCP,
+// so the non-null assertions on it below are safe.
 import '@mcp-b/global';
 import type { Bookmark } from '../lib/types';
 import {
@@ -42,7 +44,7 @@ export default class BookmarksWebmcpController extends Controller {
 
   declare bookmarksValue: Bookmark[];
 
-  private toolCleanups: Array<{ unregister: () => void }> = [];
+  private toolsController = new AbortController();
 
   /**
    * Called when the controller is connected to the DOM
@@ -50,6 +52,7 @@ export default class BookmarksWebmcpController extends Controller {
    */
   connect(): void {
     console.log('WebMCP Bookmarks controller connected');
+    this.toolsController = new AbortController();
     this.registerTools();
     console.log(
       'Available tools: add_bookmark, delete_bookmark, update_bookmark, list_bookmarks, search_bookmarks, get_bookmark_stats'
@@ -61,8 +64,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Cleans up all registered tools
    */
   disconnect(): void {
-    this.toolCleanups.forEach((cleanup) => cleanup.unregister());
-    this.toolCleanups = [];
+    this.toolsController.abort();
     console.log('WebMCP Bookmarks controller disconnected');
   }
 
@@ -83,7 +85,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Creates a new bookmark with the provided details
    */
   private registerAddBookmarkTool(): void {
-    const cleanup = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'add_bookmark',
       description: 'Add a new bookmark to save a URL for later',
       inputSchema: {
@@ -130,9 +132,7 @@ export default class BookmarksWebmcpController extends Controller {
           ],
         };
       },
-    });
-
-    this.toolCleanups.push(cleanup);
+    }, { signal: this.toolsController.signal });
   }
 
   /**
@@ -140,7 +140,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Removes a bookmark by its ID
    */
   private registerDeleteBookmarkTool(): void {
-    const cleanup = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'delete_bookmark',
       description: 'Delete a bookmark by its ID',
       inputSchema: {
@@ -174,9 +174,7 @@ export default class BookmarksWebmcpController extends Controller {
           content: [{ type: 'text', text: `Deleted bookmark "${removed.title}"` }],
         };
       },
-    });
-
-    this.toolCleanups.push(cleanup);
+    }, { signal: this.toolsController.signal });
   }
 
   /**
@@ -184,7 +182,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Updates an existing bookmark's properties
    */
   private registerUpdateBookmarkTool(): void {
-    const cleanup = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'update_bookmark',
       description: 'Update an existing bookmark',
       inputSchema: {
@@ -242,9 +240,7 @@ export default class BookmarksWebmcpController extends Controller {
           content: [{ type: 'text', text: `Updated bookmark "${bookmark.title}"` }],
         };
       },
-    });
-
-    this.toolCleanups.push(cleanup);
+    }, { signal: this.toolsController.signal });
   }
 
   /**
@@ -252,7 +248,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Returns all bookmarks, optionally filtered by tag
    */
   private registerListBookmarksTool(): void {
-    const cleanup = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'list_bookmarks',
       description: 'Get a list of all saved bookmarks',
       inputSchema: {
@@ -282,9 +278,7 @@ export default class BookmarksWebmcpController extends Controller {
           ],
         };
       },
-    });
-
-    this.toolCleanups.push(cleanup);
+    }, { signal: this.toolsController.signal });
   }
 
   /**
@@ -292,7 +286,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Searches bookmarks by title, description, or URL
    */
   private registerSearchBookmarksTool(): void {
-    const cleanup = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'search_bookmarks',
       description: 'Search bookmarks by title, description, or URL',
       inputSchema: {
@@ -320,9 +314,7 @@ export default class BookmarksWebmcpController extends Controller {
           ],
         };
       },
-    });
-
-    this.toolCleanups.push(cleanup);
+    }, { signal: this.toolsController.signal });
   }
 
   /**
@@ -330,7 +322,7 @@ export default class BookmarksWebmcpController extends Controller {
    * Returns statistics about saved bookmarks
    */
   private registerGetStatsTool(): void {
-    const cleanup = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'get_bookmark_stats',
       description: 'Get statistics about saved bookmarks',
       inputSchema: {
@@ -354,9 +346,7 @@ export default class BookmarksWebmcpController extends Controller {
           ],
         };
       },
-    });
-
-    this.toolCleanups.push(cleanup);
+    }, { signal: this.toolsController.signal });
   }
 
   /**

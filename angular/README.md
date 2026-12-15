@@ -6,7 +6,7 @@ A modern note-taking application demonstrating the **WebMCP API** with Angular 1
 
 This example uses the **WebMCP API** with Angular best practices:
 
-- Uses `navigator.modelContext.registerTool()` via an Angular service
+- Uses `document.modelContext.registerTool()` via an Angular service
 - Angular signals for reactive state management
 - Automatic cleanup via `DestroyRef`
 - Type-safe with TypeScript strict mode
@@ -45,10 +45,10 @@ import '@mcp-b/global';
 @Injectable({ providedIn: 'root' })
 export class WebMCPService {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly registeredTools: Array<{ unregister: () => void }> = [];
+  private readonly toolsController = new AbortController();
 
   initialize(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext.registerTool({
       name: 'add_note',
       description: 'Create a new note',
       inputSchema: {
@@ -65,13 +65,11 @@ export class WebMCPService {
           content: [{ type: 'text', text: 'Note created!' }],
         };
       },
-    });
+    }, { signal: this.toolsController.signal });
 
-    this.registeredTools.push(tool);
-
-    // Cleanup on destroy
+    // Cleanup on destroy: aborting the signal unregisters the tool
     this.destroyRef.onDestroy(() => {
-      this.registeredTools.forEach((t) => t.unregister());
+      this.toolsController.abort();
     });
   }
 }
