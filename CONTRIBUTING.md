@@ -254,7 +254,7 @@ Before submitting changes, verify:
  */
 import '@mcp-b/global';
 
-navigator.modelContext.registerTool({
+document.modelContext.registerTool({
   name: 'tool_name',
   description: 'Clear description of what this tool does',
   inputSchema: {

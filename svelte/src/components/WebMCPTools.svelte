@@ -25,9 +25,12 @@ interface Props {
 let { notes = $bindable(), showNotification }: Props = $props();
 
 $effect(() => {
-  const registrations: Array<{ unregister: () => void }> = [];
+  // '@mcp-b/global' (imported in main.ts) installs document.modelContext when the
+  // browser has no native WebMCP, so the non-null assertions below are safe.
+  const controller = new AbortController();
+  const { signal } = controller;
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'add_note',
     description: 'Create a new note',
     inputSchema: {
@@ -69,9 +72,9 @@ $effect(() => {
         ],
       };
     },
-  }));
+  }, { signal });
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'update_note',
     description: 'Update an existing note',
     inputSchema: {
@@ -126,9 +129,9 @@ $effect(() => {
         content: [{ type: 'text', text: `Note "${note.title}" updated successfully` }],
       };
     },
-  }));
+  }, { signal });
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'delete_note',
     description: 'Delete a note',
     inputSchema: {
@@ -159,9 +162,9 @@ $effect(() => {
         content: [{ type: 'text', text: `Note "${note.title}" deleted` }],
       };
     },
-  }));
+  }, { signal });
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'list_notes',
     description: 'Get all notes',
     inputSchema: {
@@ -173,9 +176,9 @@ $effect(() => {
         content: [{ type: 'text', text: formatNotesSummary(notes) }],
       };
     },
-  }));
+  }, { signal });
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'toggle_pin',
     description: 'Pin or unpin a note',
     inputSchema: {
@@ -207,9 +210,9 @@ $effect(() => {
         content: [{ type: 'text', text: `Note "${note.title}" ${action}` }],
       };
     },
-  }));
+  }, { signal });
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'search_notes',
     description: 'Search notes by title or content',
     inputSchema: {
@@ -241,9 +244,9 @@ $effect(() => {
         ],
       };
     },
-  }));
+  }, { signal });
 
-  registrations.push(navigator.modelContext.registerTool({
+  document.modelContext!.registerTool({
     name: 'get_stats',
     description: 'Get notes statistics',
     inputSchema: {
@@ -265,11 +268,11 @@ $effect(() => {
         ],
       };
     },
-  }));
+  }, { signal });
 
   // Cleanup on unmount
   return () => {
-    registrations.forEach((reg) => reg.unregister());
+    controller.abort();
   };
 });
 </script>

@@ -5,14 +5,16 @@
  * It registers tools that AI agents can call to interact with the app.
  *
  * Key patterns shown:
- * - Using navigator.modelContext.registerTool() for tool registration
- * - Storing tool references for cleanup via DestroyRef
+ * - Using document.modelContext.registerTool() for tool registration
+ * - Unregistering tools via an AbortSignal on DestroyRef
  * - Connecting tools to application state (NoteService)
  *
  * @see https://docs.mcp-b.ai/frameworks/angular
  */
 
 import { Injectable, inject, DestroyRef } from '@angular/core';
+// Installs document.modelContext when the browser has no native WebMCP,
+// so the non-null assertions on it below are safe.
 import '@mcp-b/global';
 import { NoteService } from './note.service';
 import type { NoteColor } from '../types';
@@ -21,7 +23,7 @@ import type { NoteColor } from '../types';
 export class WebMCPService {
   private readonly noteService = inject(NoteService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly registeredTools: Array<{ unregister: () => void }> = [];
+  private readonly toolsController = new AbortController();
 
   /**
    * Initialize all WebMCP tools.
@@ -39,17 +41,17 @@ export class WebMCPService {
 
     // Cleanup: unregister all tools when service is destroyed
     this.destroyRef.onDestroy(() => {
-      this.registeredTools.forEach((tool) => tool.unregister());
+      this.toolsController.abort();
     });
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
   // Tool Registration Methods
-  // Each method registers one WebMCP tool using navigator.modelContext.registerTool()
+  // Each method registers one WebMCP tool using document.modelContext.registerTool()
   // ─────────────────────────────────────────────────────────────────────────────
 
   private registerAddNoteTool(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'add_note',
       description: 'Create a new note with title and content',
       inputSchema: {
@@ -94,13 +96,11 @@ export class WebMCPService {
           ],
         };
       },
-    });
-
-    this.registeredTools.push(tool);
+    }, { signal: this.toolsController.signal });
   }
 
   private registerDeleteNoteTool(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'delete_note',
       description: 'Delete a note by ID',
       inputSchema: {
@@ -127,13 +127,11 @@ export class WebMCPService {
           content: [{ type: 'text', text: `Deleted note "${note.title}"` }],
         };
       },
-    });
-
-    this.registeredTools.push(tool);
+    }, { signal: this.toolsController.signal });
   }
 
   private registerListNotesTool(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'list_notes',
       description: 'Get all notes, optionally filtered by color',
       inputSchema: {
@@ -175,13 +173,11 @@ export class WebMCPService {
           ],
         };
       },
-    });
-
-    this.registeredTools.push(tool);
+    }, { signal: this.toolsController.signal });
   }
 
   private registerSearchNotesTool(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'search_notes',
       description: 'Search notes by title or content',
       inputSchema: {
@@ -217,13 +213,11 @@ export class WebMCPService {
           ],
         };
       },
-    });
-
-    this.registeredTools.push(tool);
+    }, { signal: this.toolsController.signal });
   }
 
   private registerTogglePinTool(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'toggle_pin',
       description: 'Toggle the pinned status of a note',
       inputSchema: {
@@ -255,13 +249,11 @@ export class WebMCPService {
           ],
         };
       },
-    });
-
-    this.registeredTools.push(tool);
+    }, { signal: this.toolsController.signal });
   }
 
   private registerGetStatsTool(): void {
-    const tool = navigator.modelContext.registerTool({
+    document.modelContext!.registerTool({
       name: 'get_note_stats',
       description: 'Get statistics about all notes',
       inputSchema: {
@@ -285,8 +277,6 @@ export class WebMCPService {
           ],
         };
       },
-    });
-
-    this.registeredTools.push(tool);
+    }, { signal: this.toolsController.signal });
   }
 }

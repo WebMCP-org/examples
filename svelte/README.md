@@ -52,7 +52,8 @@ const stats = $derived(calculateNoteStats(notes));
 
 // Register tools in $effect for proper lifecycle
 $effect(() => {
-  const cleanup = navigator.modelContext.registerTool({
+  const controller = new AbortController();
+  document.modelContext.registerTool({
     name: 'add_note',
     description: 'Create a new note',
     inputSchema: {
@@ -70,9 +71,9 @@ $effect(() => {
         content: [{ type: 'text', text: `Note created: ${newNote.id}` }],
       };
     },
-  });
+  }, { signal: controller.signal });
 
-  return cleanup; // Cleanup on unmount
+  return () => controller.abort(); // Cleanup on unmount
 });
 </script>
 ```
@@ -128,8 +129,9 @@ Tools are automatically unregistered when components unmount:
 
 ```typescript
 $effect(() => {
-  const cleanup = navigator.modelContext.registerTool({ ... });
-  return cleanup; // Called on unmount
+  const controller = new AbortController();
+  document.modelContext.registerTool({ ... }, { signal: controller.signal });
+  return () => controller.abort(); // Called on unmount
 });
 ```
 

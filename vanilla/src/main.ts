@@ -7,6 +7,8 @@
  * @see https://docs.mcp-b.ai/packages/global
  */
 
+// Installs document.modelContext when the browser has no native WebMCP,
+// so the non-null assertions on it below are safe.
 import '@mcp-b/global';
 import './style.css';
 import type { CartItem } from './types';
@@ -30,7 +32,7 @@ if (appElement) {
  *
  * Adds a product to the shopping cart or updates quantity if it exists
  */
-navigator.modelContext.registerTool({
+document.modelContext!.registerTool({
   name: 'add_to_cart',
   description: 'Add a product to the shopping cart',
   inputSchema: {
@@ -91,7 +93,7 @@ navigator.modelContext.registerTool({
  *
  * Removes a product from the shopping cart by ID
  */
-navigator.modelContext.registerTool({
+document.modelContext!.registerTool({
   name: 'remove_from_cart',
   description: 'Remove a product from the shopping cart',
   inputSchema: {
@@ -130,7 +132,7 @@ navigator.modelContext.registerTool({
  *
  * Returns the current shopping cart contents in a formatted string
  */
-navigator.modelContext.registerTool({
+document.modelContext!.registerTool({
   name: 'get_cart',
   description: 'Get the current shopping cart contents',
   inputSchema: {
@@ -154,7 +156,7 @@ navigator.modelContext.registerTool({
  *
  * Removes all items from the shopping cart
  */
-navigator.modelContext.registerTool({
+document.modelContext!.registerTool({
   name: 'clear_cart',
   description: 'Remove all items from the shopping cart',
   inputSchema: {
@@ -178,7 +180,7 @@ navigator.modelContext.registerTool({
  *
  * Returns the total price and item count for the current cart
  */
-navigator.modelContext.registerTool({
+document.modelContext!.registerTool({
   name: 'get_cart_total',
   description: 'Get the total price of all items in the cart',
   inputSchema: {

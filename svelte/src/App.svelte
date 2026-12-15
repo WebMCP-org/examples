@@ -55,7 +55,7 @@ $effect(() => {
           <h2>How This Works</h2>
           <p>
             This Svelte 5 app uses <strong>$state</strong> and <strong>$derived</strong> runes
-            with WebMCP's <code>navigator.modelContext.registerTool()</code>:
+            with WebMCP's <code>document.modelContext.registerTool()</code>:
           </p>
           <ul>
             <li>Install the MCP-B browser extension</li>
